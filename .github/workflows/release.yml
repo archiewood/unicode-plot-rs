@@ -1,0 +1,70 @@
+# Builds binaries and attaches them to a GitHub release.
+# Push a tag matching the version in Cargo.toml (v0.1.0), or run it by hand.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-latest }
+          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add "$TARGET"
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target "$TARGET"
+      - name: Package
+        run: |
+          mkdir dist
+          cp LICENSE.md README.md dist/
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "target/$TARGET/release/unicode-plot.exe" dist/
+            (cd dist && 7z a "../unicode-plot-$TARGET.zip" .)
+          else
+            cp "target/$TARGET/release/unicode-plot" dist/
+            tar -czf "unicode-plot-$TARGET.tar.gz" -C dist .
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: unicode-plot-*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: |
+          version="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Cargo.toml ($version)" >&2
+            exit 1
+          fi
+          (cd dist && sha256sum unicode-plot-* > SHA256SUMS)
+          gh release create "$version" dist/* --target "$GITHUB_SHA" --title "$version" --generate-notes

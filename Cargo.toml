@@ -7,3 +7,11 @@ license = "MIT"
 exclude = ["tests/references_*"]
 
 [dependencies]
+
+[[bin]]
+name = "unicode-plot"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+strip = true

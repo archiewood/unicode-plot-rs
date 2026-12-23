@@ -4,6 +4,21 @@ A dependency-free Rust reimplementation of part of
 [UnicodePlots.jl](https://github.com/JuliaPlots/UnicodePlots.jl), written from its
 test files and golden output files (commit `67a3d29`) without consulting its `src/`.
 
+## Command line
+
+Download a binary for macOS, Linux or Windows from the
+[latest release](https://github.com/archiewood/unicode-plot-rs/releases/latest), or run
+`cargo install --git https://github.com/archiewood/unicode-plot-rs`.
+
+    unicode-plot line data.csv --title "Sales"
+    seq 1 100 | unicode-plot hist
+    printf 'Paris,2.2\nMadrid,3.2\n' | unicode-plot bar
+
+It draws `line`, `scatter`, `density`, `bar`, `hist` and `box` plots from CSV, TSV or
+whitespace separated data; see `unicode-plot --help`.
+
+## Library
+
     cargo run --example demo
     cargo test
 

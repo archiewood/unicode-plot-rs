@@ -1,0 +1,9 @@
+[package]
+name = "unicodeplots"
+version = "0.1.0"
+edition = "2021"
+description = "Terminal plotting; a Rust reimplementation of UnicodePlots.jl derived from its test suite"
+license = "MIT"
+exclude = ["tests/references_*"]
+
+[dependencies]

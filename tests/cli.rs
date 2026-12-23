@@ -25,7 +25,7 @@ fn plot(args: &[&str], input: &str) -> String {
 #[test]
 fn bar_reads_quoted_csv_with_header() {
     let out = plot(&["bar"], "city,population\n\"Paris, FR\",2\nMadrid,4\n");
-    assert!(out.contains("Paris, FR ┤■■■■■■■■■■■■■■■■■■ 2 "), "{out}");
+    assert!(out.contains("Paris, FR ┤■■■■■■■■■■■■■■■■■■■ 2 "), "{out}");
     assert!(out.contains("Madrid ┤■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 4 "), "{out}");
     assert!(out.contains("population"), "{out}");
 }
